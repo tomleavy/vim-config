@@ -30,7 +30,6 @@ vim.pack.add({
   'https://github.com/mhinz/vim-crates',
   'https://github.com/folke/snacks.nvim',
   { src = 'https://github.com/nvim-mini/mini.icons', version = vim.version.range('*') },
-  { src = 'https://github.com/coder/claudecode.nvim', version = vim.version.range('0.x') },
   'https://github.com/pablopunk/pi.nvim',
   'https://github.com/carlos-algms/agentic.nvim'
 })
@@ -464,26 +463,6 @@ vim.lsp.config("ruff", {
 
 vim.lsp.enable('ruff')
 
--- Claude Code
-require('claudecode').setup({
-  terminal = {
-      ---@module "snacks"
-      ---@type snacks.win.Config|{}
-      snacks_win_opts = {
-        keys = {
-          claude_hide = {
-            '<C-c>',
-            function(self)
-              self:hide()
-            end,
-            mode = "t",
-            desc = "Hide",
-          },
-        },
-      },
-    },
-})
-
 require("agentic").setup {
   provider = "pi-acp",
   keymaps = {
@@ -516,12 +495,7 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
---- vim.keymap.set({'n','x'}, 'gc', '<cmd>ClaudeCodeFocus<cr>', { noremap = true, silent = true })
---- vim.keymap.set('n', 'gq', '<cmd>ClaudeCodeAdd %<cr>', { noremap = true, silent = true })
-
--- vim.keymap.set({'n','x'}, 'gq', '<cmd>PiAsk<CR>', { noremap = true, silent = true })
 vim.keymap.set({'n','x'}, 'gq', ':lua require("agentic").toggle()<CR>', { noremap = true, silent = true })
 vim.keymap.set({'n','x'}, 'gQ', ':lua require("agentic").new_session()<CR>', { noremap = true, silent = true })
 vim.keymap.set({'n','x'}, '<C-d>', ':lua require("agentic").add_buffer_diagnostics()<CR>', { noremap = true, silent = true })
---vim.keymap.set({'v','x'}, 'gq', '<cmd>PiAskSelection<CR>', { noremap = true, silent = true })
 
