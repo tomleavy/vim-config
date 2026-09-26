@@ -31,6 +31,8 @@ vim.pack.add({
   'https://github.com/folke/snacks.nvim',
   { src = 'https://github.com/nvim-mini/mini.icons', version = vim.version.range('*') },
   { src = 'https://github.com/coder/claudecode.nvim', version = vim.version.range('0.x') },
+  'https://github.com/pablopunk/pi.nvim',
+  'https://github.com/carlos-algms/agentic.nvim'
 })
 
 vim.opt.mouse = ""
@@ -128,6 +130,8 @@ require('blink.cmp').setup {
     },
     signature = { enabled = false }
 }
+
+require('blink.pairs').build()
 
 require('blink.pairs').setup {
   highlights = {
@@ -480,5 +484,44 @@ require('claudecode').setup({
     },
 })
 
-vim.keymap.set({'n','x'}, 'gc', '<cmd>ClaudeCodeFocus<cr>', { noremap = true, silent = true })
-vim.keymap.set('n', 'gq', '<cmd>ClaudeCodeAdd %<cr>', { noremap = true, silent = true })
+require("agentic").setup {
+  provider = "pi-acp",
+  keymaps = {
+    widget = {
+      -- pi-acp can't switch modes, so disable the mode selector and use
+      -- <S-Tab> (widget buffers only) to switch sessions instead
+      change_mode = {},
+      select_session = {
+        { "<S-Tab>", mode = { "i", "n", "v" } },
+        "<localLeader>l",
+      },
+    },
+    prompt = {
+      -- Submit: Shift-Enter in insert mode, plain Enter in normal mode
+      submit = {
+        { "<S-CR>", mode = { "i" } },
+        "<CR>",
+      },
+    },
+  },
+}
+
+-- <C-c> stops the current generation, but only inside agentic.nvim's widget windows
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = { "AgenticChat", "AgenticInput", "AgenticCode", "AgenticFiles", "AgenticDiagnostics", "AgenticTodos" },
+  callback = function(args)
+    vim.keymap.set({ "n", "v" }, "<C-c>", function()
+      require("agentic").stop_generation()
+    end, { buffer = args.buf, desc = "Stop generation" })
+  end,
+})
+
+--- vim.keymap.set({'n','x'}, 'gc', '<cmd>ClaudeCodeFocus<cr>', { noremap = true, silent = true })
+--- vim.keymap.set('n', 'gq', '<cmd>ClaudeCodeAdd %<cr>', { noremap = true, silent = true })
+
+-- vim.keymap.set({'n','x'}, 'gq', '<cmd>PiAsk<CR>', { noremap = true, silent = true })
+vim.keymap.set({'n','x'}, 'gq', ':lua require("agentic").toggle()<CR>', { noremap = true, silent = true })
+vim.keymap.set({'n','x'}, 'gQ', ':lua require("agentic").new_session()<CR>', { noremap = true, silent = true })
+vim.keymap.set({'n','x'}, '<C-d>', ':lua require("agentic").add_buffer_diagnostics()<CR>', { noremap = true, silent = true })
+--vim.keymap.set({'v','x'}, 'gq', '<cmd>PiAskSelection<CR>', { noremap = true, silent = true })
+
