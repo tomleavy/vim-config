@@ -140,12 +140,14 @@ require('blink.pairs').setup {
 
 local capabilities = require("blink.cmp").get_lsp_capabilities()
 
--- Typescript
-vim.lsp.config('ts_ls', {
-    capabilities = capabilities,
+-- Configure the modern TypeScript 7 native Go LSP
+vim.lsp.config("tsc", {
+  cmd = { "npx", "tsc", "--lsp", "--stdio" },
+  filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
+  root_dir = vim.fs.root(0, { "package.json", "tsconfig.json", ".git" }),
 })
 
-vim.lsp.enable('ts_ls')
+vim.lsp.enable('tsc')
 
 vim.lsp.config("eslint", {
   on_attach = function(client, bufnr)
