@@ -12,7 +12,6 @@ vim.pack.add({
   'https://github.com/nvim-lua/plenary.nvim',
   'https://github.com/nvim-telescope/telescope.nvim',
   'https://github.com/hoob3rt/lualine.nvim',
-  { src = 'https://github.com/mrcjkb/rustaceanvim', version = vim.version.range('8.x') },
   { src = 'https://github.com/folke/tokyonight.nvim', version = vim.version.range('*') },
   'https://github.com/kyazdani42/nvim-web-devicons',
   'https://github.com/akinsho/bufferline.nvim',
@@ -93,7 +92,7 @@ vim.diagnostic.config({
 })
 
 require('render-markdown').setup {
-  file_types = { "markdown" },
+  file_types = { "markdown", "AgenticChat" },
   latex = { enabled = false }
 }
 
@@ -163,50 +162,21 @@ vim.lsp.enable('eslint')
 -- Mappings.
 local opts = { noremap=true, silent=true }
 
--- RUST
-local on_attach = function(client, bufnr)
-    for _, method in ipairs({ 'textDocument/diagnostic', 'workspace/diagnostic' }) do
-        local default_diagnostic_handler = vim.lsp.handlers[method]
-        vim.lsp.handlers[method] = function(err, result, context, config)
-            if err ~= nil and err ~= vim.NIL and err.code == -32802 then
-                return
-            end
-            return default_diagnostic_handler(err, result, context, config)
-        end
-    end
-end
-
-vim.g.rustaceanvim = {
-  -- Plugin configuration
-  tools = {
-    autoSetHints = true,
-  },
-  -- LSP configuration
-  server = {
-    on_attach = on_attach,
-    capabilities = capabilities,
-    
-    default_settings = {
-      -- rust-analyzer language server configuration
-      ['rust-analyzer'] = {
-        files = {
-            excludeDirs = {
-                ".git",
-                "build",
-                "target",
-            }
-        },
-        cargo = {
-            features = "all",
-        },
-        check = {
-            features = "all",
-            command = "clippy",
-        },
+-- Rust: native LSP, using nvim-lspconfig's workspace detection.
+vim.lsp.config('rust_analyzer', {
+  capabilities = capabilities,
+  settings = {
+    ['rust-analyzer'] = {
+      files = {
+        watcher = 'client',
+        excludeDirs = { '.git', 'build', 'target' },
       },
+      cargo = { features = 'all' },
+      check = { features = 'all', command = 'clippy' },
     },
   },
-}
+})
+vim.lsp.enable('rust_analyzer')
 
 -- Toggle crates for Cargo.toml
 if vim.fn.has('nvim') == 1 then
@@ -245,11 +215,6 @@ vim.keymap.set('n', 'gh', function()
 end, { noremap = true, silent = true })
 vim.keymap.set('n', 'gu', function()
     require('telescope.builtin').lsp_references({jump_type = "never"})
-end, { noremap = true, silent = true })
-
--- Rust run tests
-vim.keymap.set('n', 'gb', function()
-    vim.cmd.RustLsp('runnables')
 end, { noremap = true, silent = true })
 
 -- LSP Code Action
