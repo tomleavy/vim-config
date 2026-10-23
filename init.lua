@@ -25,6 +25,7 @@ vim.pack.add({
   { src = 'https://github.com/Saghen/blink.cmp', version = vim.version.range('1.x') },
   { src = 'https://github.com/Saghen/blink.pairs', version = vim.version.range('0.x') },
   'https://github.com/Saghen/blink.download',
+  'https://github.com/saghen/blink.lib',
   { src = 'https://github.com/MeanderingProgrammer/render-markdown.nvim', version = vim.version.range('8.x') },
   'https://github.com/mhinz/vim-crates',
   'https://github.com/folke/snacks.nvim',
@@ -129,7 +130,8 @@ require('blink.cmp').setup {
     signature = { enabled = false }
 }
 
-require('blink.pairs').build()
+-- downloads the prebuilt native library (no-op if already present)
+require('blink.pairs').download():pwait(60000)
 
 require('blink.pairs').setup {
   highlights = {
