@@ -434,6 +434,11 @@ vim.lsp.enable('ruff')
 
 require("agentic").setup {
   provider = "pi-acp",
+  acp_providers = {
+    ["pi-acp"] = {
+      command = vim.fn.expand("~/.local/bin/pi-acp-quiet"),
+    },
+  },
   keymaps = {
     widget = {
       -- pi-acp can't switch modes, so disable the mode selector and use
